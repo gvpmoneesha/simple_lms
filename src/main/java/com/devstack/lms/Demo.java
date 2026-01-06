@@ -102,7 +102,26 @@ public class Demo {
                     System.out.println("Magazine created successfully!");
                 }
             } else if (mainChoiceString==2) {
-                //Home work
+                System.out.println("\n\nCreating a User:\n");
+                System.out.println("Enter User Name:");
+
+                String userName = new BufferedReader(new InputStreamReader(System.in)).readLine();
+
+                boolean exists = false;
+                for (User user : library.getUserList()) {
+                    if (user.getName().equalsIgnoreCase(userName)) {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (exists) {
+                    System.out.println("User already exists!");
+                } else {
+                    User newUser = new User(userName);
+                    library.addUser(newUser);
+                    System.out.println("User created successfully!");
+                }
             } else if (mainChoiceString==3) {
                 System.out.println("\n\nBorrowing an Item:\n\n");
                 System.out.println("Which user is borrowing the item?");
@@ -112,7 +131,31 @@ public class Demo {
                 String serialNumberToBorrow = new BufferedReader(new InputStreamReader(System.in)).readLine();
                 library.borrowItem(serialNumberToBorrow, library.getUserList().get(userIndex));
             } else if (mainChoiceString==4) {
-                //Home work
+                System.out.println("\n\nReturning an Item:\n");
+
+                if (library.getBorrowedItems().isEmpty()) {
+                    System.out.println("No borrowed items to return.");
+                    continue;
+                }
+
+                System.out.println("Borrowed Items:");
+                library.getBorrowedItems().forEach((serial, user) ->
+                        System.out.println("Serial Number: " + serial + " | Borrowed by: " + user)
+                );
+
+                System.out.println("\nEnter serial number to return:");
+                String serialNumberToReturn = new BufferedReader(new InputStreamReader(System.in)).readLine();
+
+                if (library.getBorrowedItems().containsKey(serialNumberToReturn)) {
+                    library.getBorrowedItems().remove(serialNumberToReturn);
+                    LibraryIO.saveBorrowedItemsToFile(
+                            library.getBorrowedItems(),
+                            "borrowedItemList.lms"
+                    );
+                    System.out.println("Item returned successfully!");
+                } else {
+                    System.out.println("Invalid serial number or item not borrowed.");
+                }
             } else if (mainChoiceString==5) {
                 exit = true;
             }else {
